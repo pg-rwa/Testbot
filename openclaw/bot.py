@@ -4,7 +4,13 @@ import asyncio
 import logging
 import os
 import sys
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from dotenv import load_dotenv
+
+# Load .env from project root
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from telegram import BotCommand, Update
 from telegram.ext import (
@@ -39,7 +45,6 @@ from openclaw.handlers.daily import (
     briefing_command,
     review_command,
     week_command,
-    reflection_handler,
     schedule_daily_jobs,
 )
 from openclaw.handlers.callbacks import button_callback
