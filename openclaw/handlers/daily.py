@@ -13,6 +13,9 @@ from openclaw.formatting import (
     format_evening_review,
     escape_md,
 )
+from openclaw.google_auth import is_authorized
+from openclaw.google_calendar import get_today_events
+from openclaw.google_gmail import get_email_summary, get_important_emails
 
 
 def _get_tz() -> ZoneInfo:
@@ -36,7 +39,21 @@ async def _send_morning_briefing(context: ContextTypes.DEFAULT_TYPE):
     supplements = await models.get_supplement_status_today()
     family = await models.get_family_events(status="pending")
 
-    msg = format_morning_briefing(tasks, delegations, workout, supplements, family)
+    # Google integrations (if connected)
+    calendar_events = None
+    email_summary = None
+    important_emails = None
+    if is_authorized():
+        calendar_events = await get_today_events()
+        email_summary = await get_email_summary()
+        important_emails = await get_important_emails(max_results=3)
+
+    msg = format_morning_briefing(
+        tasks, delegations, workout, supplements, family,
+        calendar_events=calendar_events,
+        email_summary=email_summary,
+        important_emails=important_emails,
+    )
     await context.bot.send_message(chat_id=owner_id, text=msg, parse_mode="MarkdownV2")
 
 
@@ -83,7 +100,21 @@ async def briefing_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     supplements = await models.get_supplement_status_today()
     family = await models.get_family_events(status="pending")
 
-    msg = format_morning_briefing(tasks, delegations, workout, supplements, family)
+    # Google integrations (if connected)
+    calendar_events = None
+    email_summary = None
+    important_emails = None
+    if is_authorized():
+        calendar_events = await get_today_events()
+        email_summary = await get_email_summary()
+        important_emails = await get_important_emails(max_results=3)
+
+    msg = format_morning_briefing(
+        tasks, delegations, workout, supplements, family,
+        calendar_events=calendar_events,
+        email_summary=email_summary,
+        important_emails=important_emails,
+    )
     await update.message.reply_text(msg, parse_mode="MarkdownV2")
 
 

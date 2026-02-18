@@ -98,12 +98,37 @@ def format_family_events(events: list[dict]) -> str:
 
 def format_morning_briefing(tasks: list[dict], delegations: list[dict],
                             workout: dict | None, supplements: list[dict],
-                            family_events: list[dict]) -> str:
+                            family_events: list[dict],
+                            calendar_events: list[dict] | None = None,
+                            email_summary: dict | None = None,
+                            important_emails: list[dict] | None = None) -> str:
     today = date.today()
     day_name = today.strftime("%A")
     date_str = today.strftime("%b %d")
 
     sections = [f"\u2600\ufe0f *Good morning\\! Here's your {escape_md(day_name)}, {escape_md(date_str)}*\n"]
+
+    # Calendar events (if connected)
+    if calendar_events is not None:
+        if calendar_events:
+            sections.append(f"\U0001f4c5 *Calendar* \\({len(calendar_events)} event{'s' if len(calendar_events) != 1 else ''}\\)")
+            for ev in calendar_events:
+                if ev["all_day"]:
+                    sections.append(f"  \U0001f30d {escape_md(ev['summary'])} \\(all day\\)")
+                else:
+                    sections.append(f"  \U0001f552 {escape_md(ev['start'])} \\- {escape_md(ev['summary'])}")
+            sections.append("")
+        else:
+            sections.append("\U0001f4c5 *Calendar* \\- No events today")
+            sections.append("")
+
+    # Email summary (if connected)
+    if email_summary is not None:
+        sections.append(f"\U0001f4e7 *Email* \\- {email_summary['unread']} unread, {email_summary['important']} important")
+        if important_emails:
+            for em in important_emails[:3]:
+                sections.append(f"  \u2757 *{escape_md(em['sender'])}* \\- {escape_md(em['subject'][:50])}")
+        sections.append("")
 
     # Top priorities (high priority tasks)
     high = [t for t in tasks if t["priority"] == "high"]

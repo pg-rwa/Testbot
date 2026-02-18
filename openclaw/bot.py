@@ -47,6 +47,7 @@ from openclaw.handlers.daily import (
     week_command,
     schedule_daily_jobs,
 )
+from openclaw.handlers.google import gauth_command, calendar_command, email_command
 from openclaw.handlers.callbacks import button_callback
 
 logging.basicConfig(
@@ -71,6 +72,9 @@ BOT_COMMANDS = [
     BotCommand("family", "Family events & tasks"),
     BotCommand("review", "Evening review"),
     BotCommand("week", "Weekly summary"),
+    BotCommand("gauth", "Connect Google Calendar & Gmail"),
+    BotCommand("calendar", "Today's calendar events"),
+    BotCommand("email", "Unread emails summary"),
 ]
 
 
@@ -126,6 +130,11 @@ def build_app() -> Application:
     app.add_handler(CommandHandler("briefing", briefing_command, filters=owner))
     app.add_handler(CommandHandler("review", review_command, filters=owner))
     app.add_handler(CommandHandler("week", week_command, filters=owner))
+
+    # Google integrations
+    app.add_handler(CommandHandler("gauth", gauth_command, filters=owner))
+    app.add_handler(CommandHandler("calendar", calendar_command, filters=owner))
+    app.add_handler(CommandHandler("email", email_command, filters=owner))
 
     # Callback queries (inline buttons)
     app.add_handler(CallbackQueryHandler(button_callback))
